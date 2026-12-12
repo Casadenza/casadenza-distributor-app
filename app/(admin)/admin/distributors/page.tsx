@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { retailEnabled } from "@/lib/retail";
 import DistributorsTable from "./distributors-table";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +19,7 @@ export default function DistributorsPage() {
            </div>
         </div>
       </div>
+      {retailEnabled() && <Link href="/admin/customer-workspaces" className="inline-block rounded-lg bg-[#525440] px-4 py-2 text-white">Manage customer workspace access</Link>}
       <DistributorsTable />
     </div>
   );

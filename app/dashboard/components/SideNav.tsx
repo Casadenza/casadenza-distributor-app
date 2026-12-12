@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   Home,
+  Store,
   Layers,
   Zap,
   PlusCircle,
@@ -19,6 +20,7 @@ import {
 
 const NAV = [
   { label: "Home", href: "/dashboard", icon: Home },
+  { label: "Customer Workspace", href: "/dashboard/customer-workspace", icon: Store },
   { label: "Products", href: "/dashboard/products", icon: Layers },
   { label: "Price & Schemes", href: "/dashboard/price-schemes", icon: Zap },
   { label: "Place Order", href: "/dashboard/place-order", icon: PlusCircle },
@@ -33,8 +35,10 @@ const NAV = [
 export default function SideNav({
   tier,
   latestDocumentAt,
+  customerWorkspace = false,
 }: {
   tier: string;
+  customerWorkspace?: boolean;
   latestDocumentAt?: string | null;
 }) {
   const pathname = usePathname();
@@ -104,7 +108,7 @@ export default function SideNav({
       </div>
 
       <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto pt-4 custom-scrollbar">
-        {NAV.map((item) => {
+        {NAV.filter(item => customerWorkspace || item.href !== "/dashboard/customer-workspace").map((item) => {
           const active = pathname === item.href || (item.href !== "/dashboard" && pathname?.startsWith(item.href + "/"));
           const isDocuments = item.href === "/dashboard/documents";
           return (

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/serverSession";
 import { prisma } from "@/lib/db";
+import { retailEnabled } from "@/lib/retail";
 import SideNav from "./components/SideNav";
 import TopBar from "./components/TopBar";
 
@@ -44,7 +45,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="min-h-screen flex">
-      <SideNav tier={tier} latestDocumentAt={latestDocumentAt ? new Date(latestDocumentAt).toISOString() : null} />
+      <SideNav customerWorkspace={retailEnabled()} tier={tier} latestDocumentAt={latestDocumentAt ? new Date(latestDocumentAt).toISOString() : null} />
       <div className="flex-1 min-w-0">
         <TopBar />
         <main className="px-6 py-6">{children}</main>

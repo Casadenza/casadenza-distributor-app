@@ -46,6 +46,11 @@ model Distributor {
   billingZip     String?
   billingCountry String?
 
+  customerWorkspaceEnabled Boolean @default(false)
+  retailCustomers RetailCustomer[]
+  retailPrices RetailPrice[]
+  retailAnnouncements RetailAnnouncement[]
+
   tickets Ticket[]
   orders  Order[]
 
@@ -374,4 +379,70 @@ model OperationsInboxScanRun {
   completedAt     DateTime?
 
   @@index([startedAt])
+}
+
+
+// Distributor-to-customer sales are separate from CasaDenza wholesale orders.
+model RetailCustomer {
+  id            String @id @default(cuid())
+  distributorId String
+  distributor   Distributor @relation(fields: [distributorId], references: [id], onDelete: Restrict)
+  name          String
+  email         String
+  passwordHash  String?
+  inviteHash    String? @unique
+  inviteExpiresAt DateTime?
+  enabled       Boolean @default(true)
+  sessions      RetailSession[]
+  requests      RetailRequest[]
+  createdAt     DateTime @default(now())
+
+  @@unique([distributorId, email])
+  @@unique([distributorId, id])
+}
+
+model RetailSession {
+  id          String @id
+  customerId  String
+  customer    RetailCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  @@index([customerId])
+}
+
+model RetailPrice {
+  distributorId String
+  distributor Distributor @relation(fields: [distributorId], references: [id], onDelete: Restrict)
+  variantId String
+  cents Int
+  currency String
+  updatedAt DateTime @updatedAt
+  @@id([distributorId, variantId])
+}
+
+model RetailAnnouncement {
+  id String @id @default(cuid())
+  distributorId String
+  distributor Distributor @relation(fields: [distributorId], references: [id], onDelete: Restrict)
+  title String
+  message String
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  @@index([distributorId, active, createdAt])
+}
+
+model RetailRequest {
+  id String @id @default(cuid())
+  distributorId String
+  customerId String
+  customer RetailCustomer @relation(fields: [distributorId, customerId], references: [distributorId, id], onDelete: Restrict)
+  nonce String
+  variantId String
+  itemLabel String
+  qty Int
+  unitCents Int
+  currency String
+  status String @default("REQUESTED")
+  createdAt DateTime @default(now())
+  @@unique([customerId, nonce])
+  @@index([distributorId, createdAt])
 }

@@ -42,6 +42,13 @@ function isOrderAdminAllowedPath(pathname: string) {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  if (pathname === "/customer-portal" || pathname.startsWith("/customer-portal/")) {
+    // Retail pages use their own customer identity, never a wholesale session.
+    const res = addSecurityHeaders(NextResponse.next());
+    res.headers.set("Referrer-Policy", "no-referrer");
+    return res;
+  }
+
   if (pathname.startsWith("/api")) {
     return addSecurityHeaders(NextResponse.next());
   }
